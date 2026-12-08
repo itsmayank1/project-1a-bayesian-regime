@@ -38,3 +38,8 @@ project-1a-bayesian-regime = "project_1a_bayesian_regime:main"
 [build-system]
 requires = ["uv_build>=0.12.2,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.pyrefly]
+python-version = "3.12.0"
+search-path = [".", ".venv/Lib/site-packages"]
+

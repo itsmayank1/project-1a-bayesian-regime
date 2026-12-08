@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import torch
-import torch.nn as nn
+from torch import nn
 import torch.nn.functional as F
 from ripser import ripser
 
@@ -150,7 +150,7 @@ def engineer_regime_features(
     # 2. Trend features
     ma50 = close.rolling(50).mean()
     ma200 = close.rolling(200).mean()
-    f["ma_50_200"] = ma50 / ma200 - 1.0
+    f["ma_50_200"] = ma50.div(ma200) - 1.0
     f["above_200dma"] = (close > ma200).astype(float)
     f["dist_200dma"] = close / ma200 - 1.0
 
