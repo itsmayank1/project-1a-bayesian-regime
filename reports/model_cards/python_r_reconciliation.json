@@ -1,0 +1,12 @@
+{
+  "r_runtime_executed": false,
+  "status": "Rscript_not_installed_on_host_ready_for_R_execution",
+  "r_script_path": "r_engine/regime_models.R",
+  "python_empirical_var_95_daily": -0.0164,
+  "expected_reconciliation_checks": [
+    "depmixS4 5-state Gaussian HMM vs hmmlearn 5-state Gaussian HMM",
+    "MSwM 3-regime Markov-switching regression vs statsmodels MarkovRegression",
+    "changepoint::cpt.meanvar PELT vs Python BOCPD",
+    "PerformanceAnalytics Historical VaR/ES vs Python empirical VaR/ES"
+  ]
+}

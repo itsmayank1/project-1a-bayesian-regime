@@ -1,0 +1,103 @@
+# Project 1A: Bayesian Regime Detection Engine Configuration
+project:
+  name: "Bayesian Regime Detection Engine for Equity Direction Forecasting"
+  code: "493561A"
+  role: "Financial Data Analyst — Kotak Mahindra Asset Management Company Limited"
+  cin: "U62012MH2023PTC410415"
+  version: "1.0.0"
+
+regimes:
+  n_states: 5
+  # Ordered from most stressed to most bullish for Ranked Probability Score (RPS)
+  ordered_labels:
+    - "Risk-Off"
+    - "Post-Shock"
+    - "Transitional"
+    - "Late-Cycle"
+    - "Risk-On"
+
+data:
+  start_date: "2008-01-01"
+  end_date: "2026-12-01"
+  backtest_start: "2019-01-01"
+  backtest_end: "2024-12-31"
+  holdout_start: "2025-01-01"
+  tickers:
+    nifty50: "^NSEI"
+    nifty_midcap100: "^CNXMDCP"
+    nifty_smallcap100: "^CNXSC"
+    india_vix: "^INDIAVIX"
+    usdinr: "INR=X"
+    us10y: "^TNX"
+    dxy: "DX-Y.NYB"
+    brent: "BZ=F"
+    gold: "GC=F"
+    sp500: "^GSPC"
+    vix_global: "^VIX"
+    # Sector indices for SectorGCN & TDA correlation manifolds
+    sectors:
+      bank: "^NSEBANK"
+      it: "^CNXIT"
+      auto: "^CNXAUTO"
+      pharma: "^CNXPHARMA"
+      fmcg: "^CNXFMCG"
+      metal: "^CNXMETAL"
+      energy: "^CNXENERGY"
+      realty: "^CNXREALTY"
+  pit_release_lags_days:
+    macro_prints: 1
+    amfi_sip_totals: 5
+    fii_dii_flows: 1
+    breadth_eod: 0
+
+models:
+  hmm:
+    n_states_candidates: [3, 5, 7]
+    n_iter: 300
+    seed: 42
+  bayesian_hmm:
+    alpha_diag: 8.0
+    alpha_off: 1.0
+    draws: 1000
+    tune: 1000
+    chains: 4
+    target_accept: 0.95
+    seed: 42
+  rsvar:
+    k_regimes: 5
+    alpha_diag: 10.0
+    alpha_off: 1.0
+    eta_lkj: 2.0
+    draws: 800
+    tune: 800
+    chains: 2
+  bdl:
+    hidden_dims: [128, 64, 32]
+    dropout_rate: 0.3
+    n_mc_samples: 100
+    n_ensemble_members: 10
+    epochs: 40
+    batch_size: 64
+    lr: 0.001
+  foundation:
+    chronos_model: "amazon/chronos-t5-tiny"
+    secondary_model: "timesfm_patch_transformer"
+    window_size: 252
+  sequential:
+    n_particles: 5000
+    bocpd_hazard: 0.01
+    reconciliation_gap_threshold: 0.15
+  conformal:
+    alpha: 0.10
+    aci_gamma: 0.01
+    rolling_window: 252
+  backtest:
+    train_min_days: 750
+    test_step_days: 63
+    kelly_fraction: 0.5
+    max_tilt: 0.10
+    no_trade_band: 0.015
+    enter_threshold: 0.60
+    exit_threshold: 0.40
+    transaction_cost_bps: 10.0
+    impact_cost_bps_mid_small: 25.0

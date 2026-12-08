@@ -1,0 +1,314 @@
+{
+  "data_quality": {
+    "n_rows": 4638,
+    "n_cols": 24,
+    "start_date": "2008-01-01",
+    "end_date": "2026-11-30",
+    "missing_pct": {
+      "NiftyClose": 0.0,
+      "NiftyMidcap100": 0.0,
+      "NiftySmallcap100": 0.0,
+      "IndiaVIX": 0.0,
+      "USDINR": 0.0,
+      "US10Y": 0.0,
+      "DXY": 0.0,
+      "Brent": 0.0,
+      "Gold": 0.0,
+      "SP500": 0.0,
+      "GlobalVIX": 0.0,
+      "NiftyReturn": 0.0,
+      "PctAbove50DMA": 0.0,
+      "Advances": 0.0,
+      "Declines": 0.0,
+      "NewHighs": 0.0,
+      "NewLows": 0.0,
+      "RepoRate": 0.0,
+      "Gilt10Y": 0.0,
+      "AAA10Y": 0.0,
+      "SIP_Monthly": 0.0,
+      "FII_Equity": 0.0,
+      "DII_Equity": 0.0,
+      "DateKey": 0.0
+    },
+    "long_gaps_gt_4d": 12,
+    "snapshot_sha256": "98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6",
+    "source": "local_cache"
+  },
+  "bic_table": [
+    {
+      "n_states": 3,
+      "log_likelihood": 7682.493973828244,
+      "n_params": 14,
+      "AIC": -15336.987947656487,
+      "BIC": -15255.831622857519
+    },
+    {
+      "n_states": 5,
+      "log_likelihood": 7708.755193594776,
+      "n_params": 34,
+      "AIC": -15349.510387189552,
+      "BIC": -15152.416455534913
+    },
+    {
+      "n_states": 7,
+      "log_likelihood": 7701.0513749260035,
+      "n_params": 62,
+      "AIC": -15278.102749852007,
+      "BIC": -14918.696168599428
+    }
+  ],
+  "duration_test": {
+    "n_episodes": 1862,
+    "mean_duration_days": 1.3066595059076263,
+    "median_duration_days": 1.0,
+    "max_duration_days": 166,
+    "implied_exit_prob": 0.7653103164817098,
+    "ks_stat": 0.7653103164817098,
+    "p_value": 0.0,
+    "reject_geometric_null": true
+  },
+  "bhmm_diagnostics": {
+    "r_hat_max": 1.038528416616278,
+    "ess_bulk_min": 93.572998462046,
+    "ess_tail_min": 81.07918888795527,
+    "divergences": 0,
+    "converged": true
+  },
+  "rsvar_diagnostics": {
+    "r_hat_max": 3.884314416644319,
+    "ess_bulk_min": 2.2576716640595595,
+    "ess_tail_min": 2.0833333333333335,
+    "divergences": 23,
+    "converged": false
+  },
+  "probe_chronos": {
+    "linear_probe_regime_acc": 0.3497970230040595,
+    "linear_probe_vol_r2": -0.011011149410105725
+  },
+  "probe_patch": {
+    "linear_probe_regime_acc": 0.41136671177266576,
+    "linear_probe_vol_r2": -0.11096358121301031
+  },
+  "sample_efficiency": [
+    {
+      "train_frac": 0.2,
+      "bdl_rps": 0.52266,
+      "chronos_hybrid_rps": 0.1271
+    },
+    {
+      "train_frac": 0.5,
+      "bdl_rps": 0.13946,
+      "chronos_hybrid_rps": 0.21692
+    },
+    {
+      "train_frac": 1.0,
+      "bdl_rps": 0.11507,
+      "chronos_hybrid_rps": 0.18826
+    }
+  ],
+  "model_scores": [
+    {
+      "Model": "HMM_5State",
+      "Weight": 0.3916,
+      "LogLoss": 0.7985,
+      "Brier": 0.4808,
+      "RPS": 0.0786,
+      "Skill_vs_Clim": 0.4084,
+      "Skill_vs_Persist": 0.6469
+    },
+    {
+      "Model": "BDL_MCDropout",
+      "Weight": 0.3629,
+      "LogLoss": 1.1025,
+      "Brier": 0.599,
+      "RPS": 0.1151,
+      "Skill_vs_Clim": 0.1337,
+      "Skill_vs_Persist": 0.4828
+    },
+    {
+      "Model": "BDL_Variational",
+      "Weight": 0.1144,
+      "LogLoss": 1.03,
+      "Brier": 0.5822,
+      "RPS": 0.1092,
+      "Skill_vs_Clim": 0.178,
+      "Skill_vs_Persist": 0.5093
+    },
+    {
+      "Model": "BDL_DeepEnsemble",
+      "Weight": 0.0911,
+      "LogLoss": 1.3738,
+      "Brier": 0.6137,
+      "RPS": 0.1184,
+      "Skill_vs_Clim": 0.1088,
+      "Skill_vs_Persist": 0.468
+    },
+    {
+      "Model": "Chronos_Hybrid",
+      "Weight": 0.0116,
+      "LogLoss": 1.6155,
+      "Brier": 0.7676,
+      "RPS": 0.1784,
+      "Skill_vs_Clim": -0.3427,
+      "Skill_vs_Persist": 0.1985
+    },
+    {
+      "Model": "PatchTST_Hybrid",
+      "Weight": 0.0285,
+      "LogLoss": 1.3796,
+      "Brier": 0.6913,
+      "RPS": 0.1501,
+      "Skill_vs_Clim": -0.1298,
+      "Skill_vs_Persist": 0.3256
+    },
+    {
+      "Model": "ENSEMBLE_STACK_BMA",
+      "Weight": 1.0,
+      "LogLoss": 0.8616,
+      "Brier": 0.5235,
+      "RPS": 0.0918,
+      "Skill_vs_Clim": 0.3088,
+      "Skill_vs_Persist": 0.5874
+    }
+  ],
+  "bocpd_stats": {
+    "max_cp_2020_covid": 0.2625,
+    "mean_cp_2019_routine": 0.0453,
+    "online_batch_recon_gap": 0.15734
+  },
+  "conformal": {
+    "split_coverage": 0.8687,
+    "aps_coverage": 0.8911,
+    "mondrian_coverage": 0.8694,
+    "aci_coverage": 0.887,
+    "aci_mean_set_size": 1.806,
+    "ece": 0.08156,
+    "murphy_riskoff": {
+      "reliability": 0.009591312831320463,
+      "resolution": 0.06464939916238992,
+      "uncertainty": 0.12905793770977494,
+      "brier": 0.07399985137870549
+    }
+  },
+  "backtest": {
+    "strategy_stats": {
+      "total_return": 0.8727008576314557,
+      "cagr": 0.11289975844420264,
+      "ann_vol": 0.13696238515179826,
+      "sharpe_ratio": 0.8501251466703267,
+      "max_drawdown": -0.28403999525340073
+    },
+    "benchmark_stats": {
+      "total_return": 0.9659031463521093,
+      "cagr": 0.12215420107813335,
+      "ann_vol": 0.18498936937599333,
+      "sharpe_ratio": 0.7169017742041529,
+      "max_drawdown": -0.4003721212393363
+    },
+    "information_ratio": -0.3148,
+    "tracking_error": 0.0514,
+    "deflated_sharpe_prob": 0.4041,
+    "pbo": 0.8571,
+    "avg_annual_turnover": 0.4893
+  },
+  "monte_carlo": {
+    "median_1y_ret": -0.0139,
+    "prob_neg_1y": 0.533,
+    "var_95": -0.277,
+    "cvar_95": -0.3312
+  },
+  "crisis_episodes": [
+    {
+      "Episode": "2013 Taper Tantrum",
+      "Start": "2013-05-01",
+      "End": "2013-09-30",
+      "Nifty_Return_Pct": -4.31,
+      "Max_Drawdown_Pct": -15.1,
+      "Avg_P_RiskOff": 0.5331,
+      "Avg_P_LateCycle": 0.2081,
+      "Max_BOCPD_CP_Prob": 0.3801,
+      "Dominant_Regime": "Risk-Off"
+    },
+    {
+      "Episode": "2017-18 Mid-Cap Correction",
+      "Start": "2017-11-01",
+      "End": "2018-10-31",
+      "Nifty_Return_Pct": -0.24,
+      "Max_Drawdown_Pct": -14.77,
+      "Avg_P_RiskOff": 0.0745,
+      "Avg_P_LateCycle": 0.4334,
+      "Max_BOCPD_CP_Prob": 0.7809,
+      "Dominant_Regime": "Transitional"
+    },
+    {
+      "Episode": "2018 IL&FS Credit Shock",
+      "Start": "2018-08-15",
+      "End": "2018-11-15",
+      "Nifty_Return_Pct": -7.47,
+      "Max_Drawdown_Pct": -14.77,
+      "Avg_P_RiskOff": 0.2394,
+      "Avg_P_LateCycle": 0.3445,
+      "Max_BOCPD_CP_Prob": 0.2558,
+      "Dominant_Regime": "Transitional"
+    },
+    {
+      "Episode": "2020 COVID Crash",
+      "Start": "2020-02-15",
+      "End": "2020-05-31",
+      "Nifty_Return_Pct": -24.15,
+      "Max_Drawdown_Pct": -38.81,
+      "Avg_P_RiskOff": 0.8529,
+      "Avg_P_LateCycle": 0.0584,
+      "Max_BOCPD_CP_Prob": 0.2625,
+      "Dominant_Regime": "Risk-Off"
+    },
+    {
+      "Episode": "2024 Election Verdict",
+      "Start": "2024-05-20",
+      "End": "2024-06-15",
+      "Nifty_Return_Pct": 4.09,
+      "Max_Drawdown_Pct": -6.11,
+      "Avg_P_RiskOff": 0.2101,
+      "Avg_P_LateCycle": 0.354,
+      "Max_BOCPD_CP_Prob": 0.882,
+      "Dominant_Regime": "Transitional"
+    }
+  ],
+  "psi_values": {
+    "ret_21d": 0.2312,
+    "vol_21d": 0.5197,
+    "vix_level": 2.0627,
+    "pct_above_50dma": 0.0503,
+    "fpi_z_60d": 0.0172
+  },
+  "retrain_trigger": {
+    "needed": true,
+    "reasons": [
+      "coverage_shortfall",
+      "feature_drift",
+      "online_batch_divergence"
+    ]
+  },
+  "top_perm_importance": {
+    "vol_63d": 0.009641783326731221,
+    "vol_21d": 0.0060125500267060135,
+    "ret_1d": 0.004136602071303161,
+    "credit_spread": 0.0038692109754583925,
+    "vix_level": 0.0035457052505772635,
+    "vix_z": 0.003267232542661947,
+    "global_vix_spread": 0.002834869985841653,
+    "brent_change_21d": 0.0019814643403985263
+  },
+  "python_r_reconciliation": {
+    "r_runtime_executed": false,
+    "status": "Rscript_not_installed_on_host_ready_for_R_execution",
+    "r_script_path": "r_engine/regime_models.R",
+    "python_empirical_var_95_daily": -0.0164,
+    "expected_reconciliation_checks": [
+      "depmixS4 5-state Gaussian HMM vs hmmlearn 5-state Gaussian HMM",
+      "MSwM 3-regime Markov-switching regression vs statsmodels MarkovRegression",
+      "changepoint::cpt.meanvar PELT vs Python BOCPD",
+      "PerformanceAnalytics Historical VaR/ES vs Python empirical VaR/ES"
+    ]
+  }
+}

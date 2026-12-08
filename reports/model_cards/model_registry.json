@@ -1,0 +1,146 @@
+{
+  "models": [
+    {
+      "model_name": "Bayesian_HMM_NUTS",
+      "version": "1.0.0",
+      "model_family": "Probabilistic State-Space (PyMC NUTS)",
+      "inputs": [
+        "NiftyReturn"
+      ],
+      "priors_and_hyperparameters": {
+        "alpha_diag": 8.0,
+        "alpha_off": 1.0,
+        "draws": 250
+      },
+      "out_of_sample_proper_scores": {
+        "RPS_HMM": 0.0786
+      },
+      "calibration_metrics": {
+        "ECE_ensemble": 0.08156
+      },
+      "mcmc_diagnostics": {
+        "r_hat_max": 1.038528416616278,
+        "ess_bulk_min": 93.572998462046,
+        "ess_tail_min": 81.07918888795527,
+        "divergences": 0,
+        "converged": true
+      },
+      "lineage": {
+        "data_snapshot_sha256": "98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6",
+        "code_commit": "8870965"
+      }
+    },
+    {
+      "model_name": "Bayesian_RS_VAR",
+      "version": "1.0.0",
+      "model_family": "Multivariate Regime-Switching VAR(1) (PyMC NUTS)",
+      "inputs": [
+        "ret_1d",
+        "vol_21d",
+        "pct_above_50dma",
+        "fpi_z_60d",
+        "dii_eq_5d",
+        "inr_change_21d",
+        "gilt_10y_change_21d"
+      ],
+      "priors_and_hyperparameters": {
+        "alpha_diag": 10.0,
+        "K": 5
+      },
+      "out_of_sample_proper_scores": {
+        "Ensemble_RPS": 0.09184
+      },
+      "calibration_metrics": {
+        "APS_coverage": 0.8911
+      },
+      "mcmc_diagnostics": {
+        "r_hat_max": 3.884314416644319,
+        "ess_bulk_min": 2.2576716640595595,
+        "ess_tail_min": 2.0833333333333335,
+        "divergences": 23,
+        "converged": false
+      },
+      "lineage": {
+        "data_snapshot_sha256": "98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6",
+        "code_commit": "8870965"
+      }
+    },
+    {
+      "model_name": "Ensemble_BMA_Stack",
+      "version": "1.0.0",
+      "model_family": "BMA + Constrained Simplex Stacking + ACI Conformal",
+      "inputs": [
+        "ret_1d",
+        "ret_5d",
+        "ret_21d",
+        "ret_63d",
+        "ma_50_200",
+        "above_200dma",
+        "dist_200dma",
+        "vol_21d",
+        "vol_63d",
+        "vol_ratio",
+        "vix_level",
+        "vix_change_5d",
+        "vix_z",
+        "adv_dec_ratio",
+        "pct_above_50dma",
+        "new_highs_lows",
+        "mid_vs_large_21d",
+        "small_vs_large_21d",
+        "mid_rel_z",
+        "gilt_10y_change_21d",
+        "inr_change_21d",
+        "usdinr_z_60d",
+        "credit_spread",
+        "repo_rate_change_63d",
+        "us10y_change_21d",
+        "dxy_change_21d",
+        "brent_change_21d",
+        "global_vix_spread",
+        "fii_eq_5d",
+        "dii_eq_5d",
+        "flow_balance",
+        "fpi_z_60d",
+        "sip_momentum",
+        "flow_divergence",
+        "absorption_ratio",
+        "stress_channel_count",
+        "tda_h0_total_pers",
+        "tda_h0_max_pers",
+        "tda_h1_total_pers",
+        "tda_h1_max_pers",
+        "tda_h1_count",
+        "sector_gcn_0",
+        "sector_gcn_1",
+        "sector_gcn_2",
+        "sector_gcn_3"
+      ],
+      "priors_and_hyperparameters": {
+        "weights": {
+          "HMM_5State": 0.3916,
+          "BDL_MCDropout": 0.3629,
+          "BDL_Variational": 0.1144,
+          "BDL_DeepEnsemble": 0.0911,
+          "Chronos_Hybrid": 0.0116,
+          "PatchTST_Hybrid": 0.0285
+        }
+      },
+      "out_of_sample_proper_scores": {
+        "RPS": 0.09184,
+        "Skill_vs_Persist": 0.5874
+      },
+      "calibration_metrics": {
+        "Split_Cov": 0.8687,
+        "APS_Cov": 0.8911,
+        "ACI_Cov": 0.887,
+        "ECE": 0.08156
+      },
+      "mcmc_diagnostics": "N/A (non-MCMC)",
+      "lineage": {
+        "data_snapshot_sha256": "98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6",
+        "code_commit": "8870965"
+      }
+    }
+  ]
+}
