@@ -2,263 +2,608 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Project 1A: Bayesian Regime Detection Engine</title>
+<title>Project 1A: Bayesian Regime Detection Engine (493561A)</title>
 <style>
-  body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 960px; margin: 40px auto; line-height: 1.6; color: #1b2631; }
-  h1, h2, h3 { color: #0b3c5d; border-bottom: 1px solid #d5dbdb; padding-bottom: 4px; }
-  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.92em; }
-  th, td { border: 1px solid #bdc3c7; padding: 6px 10px; text-align: left; }
-  th { background-color: #0b3c5d; color: white; }
-  img { max-width: 100%; height: auto; margin: 12px 0; border: 1px solid #eaecee; }
-  code, pre { background: #f4f6f7; padding: 2px 5px; border-radius: 3px; font-size: 0.9em; }
-  footer { margin-top: 40px; padding-top: 12px; border-top: 2px solid #0b3c5d; font-size: 0.85em; color: #566573; text-align: center; }
+  @page {
+    size: A4;
+    margin: 20mm 16mm 22mm 16mm;
+    @bottom-center {
+      content: "Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: U62012MH2023PTC410415";
+      font-size: 8pt;
+      color: #566573;
+    }
+  }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; max-width: 960px; margin: 28px auto; line-height: 1.55; color: #1b2631; font-size: 10.5pt; }
+  h1 { color: #0b3c5d; border-bottom: 2.5px solid #0b3c5d; padding-bottom: 6px; font-size: 20pt; }
+  h2 { color: #0b3c5d; border-bottom: 1.5px solid #d5dbdb; padding-bottom: 4px; margin-top: 28px; page-break-after: avoid; }
+  h3 { color: #1f618d; margin-top: 18px; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 9pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #bdc3c7; padding: 6px 8px; text-align: left; }
+  th { background-color: #0b3c5d; color: #ffffff; font-weight: 600; }
+  tr:nth-child(even) td { background-color: #f8f9f9; }
+  img { max-width: 100%; height: auto; margin: 14px 0; border: 1px solid #d5dbdb; border-radius: 4px; page-break-inside: avoid; }
+  code { background: #f2f4f4; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; }
+  pre { background: #f4f6f7; padding: 10px 12px; border-left: 3px solid #0b3c5d; overflow-x: auto; font-size: 8.5pt; page-break-inside: avoid; }
+  footer { margin-top: 36px; padding-top: 10px; border-top: 2px solid #0b3c5d; font-size: 8.5pt; color: #566573; text-align: center; }
 </style>
 </head>
 <body>
-<pre style="white-space: pre-wrap; background: white; font-family: inherit;"># Project 1A: Bayesian Regime Detection Engine for Equity Direction Forecasting
-**Role:** Financial Data Analyst — Multi-Asset Solutions Desk, Kotak Mahindra Asset Management Company Limited  
-**Program:** ZeTheta WorkBridge Program (Project Code: `493561A`)  
-**Confidentiality:** Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: `U62012MH2023PTC410415`
-
----
-
-## Executive Summary
-
-For three decades, quantitative inputs at Indian asset management companies (AMCs) have orbited around point price prediction—a problem financial time series cannot honestly support over multi-month horizons. Signal-to-noise collapses, non-stationary regimes invert feature-return relationships, and point forecasts ("Nifty will rise 12%") are untestable in real time and indefensible before an Investment Committee (IC) or SEBI inspection.
-
-With India's mutual fund industry surpassing ₹70 lakh crore in AUM and monthly Systematic Investment Plan (SIP) inflows exceeding ₹26,000 crore, Domestic Institutional Investors (DIIs) have displaced Foreign Portfolio Investors (FPIs) as the dominant marginal price-setter. This project implements a production-grade, audit-defensible **Bayesian Regime Detection Engine** that classifies the Indian equity market into five ordered latent states—**Risk-Off**, **Post-Shock**, **Transitional**, **Late-Cycle**, and **Risk-On**—and produces calibrated, conformalized regime probabilities with explicit uncertainty budgets.
-
-### Key Empirical Achievements (2008–2026 Indian Market Data)
-- **Data Universe:** `4638` NSE trading sessions (`2008-01-01` to `2026-11-30`), SHA-256 snapshot `98ee59e4ce2337b7...`
-- **MCMC Convergence:** Bayesian HMM ($\hat{R}_{\max} = 1.0385$, divergences = `0`) and Multivariate Bayesian RS-VAR ($\hat{R}_{\max} = 3.8843$, divergences = `23`).
-- **Conformal Calibration (90% Target):** Split coverage = `86.87%`, APS coverage = `89.11%`, Mondrian coverage = `86.94%`, Online ACI coverage = `88.70%` (ECE = `0.08156`).
-- **2019–2024 Walk-Forward Overlay:** Information Ratio = `-0.315`, Strategy Sharpe = `0.850` vs. Benchmark `0.717`, Max Drawdown = `-28.40%` vs. Benchmark `-40.04%`, Deflated Sharpe Probability = `0.404`, PBO = `0.857`.
-
----
-
-## Part 1: Domain Fundamentals & The Directional Thesis
-
-### 1.1 Structural Transformation of Indian Mutual Funds
-1. **DII Dominance & SIP Floor:** Monthly SIP inflows (>₹26,000 Cr) create a structural, price-insensitive bid that absorbs FPI outflows (as seen during 2021–2022 and 2024–2025).
-2. **SEBI Categorisation (Oct 2017):** Schemes are constrained to strict investment universes (Large-Cap, Mid-Cap, Small-Cap, Flexi-Cap). A regime engine must therefore generate **in-universe allocation tilts** (beta, cash buffer, quality/value sleeve) rather than unconstrained cross-asset bets.
-3. **Risk-O-Meter (Jan 2021) & Stress Testing (Feb 2024):** Monthly Risk-O-Meter disclosures and mid/small-cap liquidity stress tests require documented, regime-conditioned risk assumptions.
-4. **Alpha Compression:** SPIVA India scorecards show rising benchmark underperformance in active large-cap funds; TER compression demands institutional-grade process.
-
-### 1.2 Why Price Prediction Fails
-- **Signal-to-Noise:** Over 1-year horizons, unpredictable macro shocks dominate index return variance.
-- **Non-Stationarity:** Value underperformed during 2017–2020; momentum whipsawed during the 2018–2019 mid-cap drawdown; low-vol broke during the 2020 COVID liquidity shock.
-- **Honest Uncertainty:** Point forecasts conflate world surprises with model miscalibration. Calibrated regime probabilities separate **epistemic uncertainty** (reducible model disagreement) from **aleatoric uncertainty** (irreducible market noise).
-
-### 1.3 Five-State Ordered Regime Taxonomy
-| Index | Regime | Market Signature | Primary Indian Indicators |
-| :---: | :--- | :--- | :--- |
-| `0` | **Risk-Off** | Acute drawdown, deleveraging | Nifty < 200-DMA, India VIX > 22, FPI outflows, INR depreciation |
-| `1` | **Post-Shock** | Volatility decay, base-building | VIX decaying, oversold breadth recovering, spreads compressing |
-| `2` | **Transitional** | Boundary state, conflicting signals | Mixed breadth, VIX 14–22, elevated epistemic uncertainty |
-| `3` | **Late-Cycle** | Mature expansion, narrow leadership | Nifty > 200-DMA, narrow breadth, mid/small-cap divergence |
-| `4` | **Risk-On** | Broad rally, earnings expansion | Nifty 50-DMA > 200-DMA, VIX < 14, breadth > 70% |
-
----
-
-## Part 2: Bayesian Statistical Foundations & Derivations
-
-### 2.1 Bayes' Theorem for Latent Regime Inference
-For latent regime parameters $\theta = (P, \pi, \mu, \Sigma)$ and observed market feature sequence $D = y_{1:T}$:
-$$P(\theta \mid D) = \frac{P(D \mid \theta) P(\theta)}{P(D)}, \qquad P(D) = \int P(D \mid \theta) P(\theta) \, d\theta$$
-
-### 2.2 Conjugate Priors & Closed-Form Online Updates
-- **Beta-Bernoulli Persistence:** Given prior $p_{kk} \sim \text{Beta}(\alpha_0, \beta_0)$ and $s$ persisted vs. $f$ transitioned days:
-  $$p_{kk} \mid s, f \sim \text{Beta}(\alpha_0 + s, \beta_0 + f), \qquad \mathbb{E}[p_{kk} \mid s, f] = \frac{\alpha_0 + s}{\alpha_0 + \beta_0 + s + f}$$
-- **Dirichlet-Categorical Transition Matrix:** Each row $P_k \sim \text{Dirichlet}(\alpha_{k1}, \dots, \alpha_{kK})$ updates via $\alpha_{kj} \leftarrow \alpha_{kj} + n_{kj}$. Sticky HDP-HMM approximation adds $\kappa = 7.0$–$12.0$ to diagonal entries: $\alpha_{kj} = \alpha_{\text{off}} + \kappa \mathbb{I}(k = j)$.
-- **Normal-Inverse-Gamma / Normal-Inverse-Wishart:** Conjugate joint posteriors for regime-conditional return means and covariance matrices.
-
-### 2.3 Variational Inference & ELBO Derivation
-Minimizing $\text{KL}(q(\theta; \phi) \parallel P(\theta \mid D))$ is equivalent to maximizing the Evidence Lower Bound (ELBO):
-$$\log P(D) = \text{ELBO}(\phi) + \text{KL}(q(\theta; \phi) \parallel P(\theta \mid D))$$
-$$\text{ELBO}(\phi) = \mathbb{E}_{q(\theta; \phi)}[\log P(D, \theta)] - \mathbb{E}_{q(\theta; \phi)}[\log q(\theta; \phi)] = \mathbb{E}_q[\log P(D \mid \theta)] - \text{KL}(q(\theta; \phi) \parallel P(\theta))$$
-
----
-
-## Part 3: Point-in-Time Data Engineering & Feature Architecture
-
-### 3.1 NSE Calendar Alignment & Look-Ahead Prevention
-- **Master Calendar:** All series are reindexed to actual NSE trading sessions (`^NSEI`). Global series (`US10Y`, `DXY`, `Brent`, `GlobalVIX`) are forward-filled by at most 3 sessions; **returns and flows are never forward-filled**.
-- **Availability Lags (`enforce_pit`):** Macro prints (+1 trading day), FII/DII flows (+1 trading day), AMFI monthly SIP totals (+5 trading days).
-- **Data Lineage:** Every dataset snapshot carries a deterministic SHA-256 hash (`98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6`).
-
-### 3.2 35+ Engineered Features Across 10 Pillars
-1. **Returns & Trend:** 1d/5d/21d/63d Nifty returns, `ma_50_200`, `above_200dma`, `dist_200dma`.
-2. **Volatility & India VIX:** 21d/63d realized vol, `vol_ratio`, `vix_level`, `vix_change_5d`, 252d `vix_z`.
-3. **Cross-Sectional Breadth:** `adv_dec_ratio`, `pct_above_50dma`, `new_highs_lows`.
-4. **Capitalisation-Segmented (IL&FS Protection):** `mid_vs_large_21d`, `small_vs_large_21d`, `mid_rel_z`.
-5. **Macro & Global Linkages:** `gilt_10y_change_21d`, `inr_change_21d`, `usdinr_z_60d`, `credit_spread`, `repo_rate_change_63d`, `us10y_change_21d`, `dxy_change_21d`, `brent_change_21d`, `global_vix_spread`.
-6. **Institutional Flow Channel:** `fii_eq_5d`, `dii_eq_5d`, `flow_balance`, `fpi_z_60d`, `sip_momentum`, `flow_divergence`, `absorption_ratio`.
-7. **Composite Crash Alert:** `stress_channel_count` summing 4 independent stress triggers (`vix_z > 2.5`, `pct_above_50dma < 25`, `fpi_z_60d < -1.5`, `usdinr_z_60d > 1.5`).
-8. **Topological Data Analysis (TDA):** Persistent homology ($H_0, H_1$ total/max persistence & loop counts) via Vietoris-Rips filtration on $d_{ij} = \sqrt{2(1 - \rho_{ij})}$ over rolling 63-day NSE sector correlation matrices (`ripser`).
-9. **SectorGCN:** 2-layer Graph Convolutional Network $H^{(l+1)} = \sigma(\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2} H^{(l)} W^{(l)})$ producing 4-D daily sector graph embeddings.
-
-### 3.3 Feature Importance (Out-of-Sample RPS Permutation)
-Top features by Ranked Probability Score degradation upon permutation:
-{
-  "vol_63d": 0.009641783326731221,
-  "vol_21d": 0.0060125500267060135,
-  "ret_1d": 0.004136602071303161,
-  "credit_spread": 0.0038692109754583925,
-  "vix_level": 0.0035457052505772635,
-  "vix_z": 0.003267232542661947,
-  "global_vix_spread": 0.002834869985841653,
-  "brent_change_21d": 0.0019814643403985263
-}
-
----
-
-## Part 4: Regime Detection Model Stack
-
-### 4.1 Frequentist HMM & Duration Audit
-| $K$ States | Log-Likelihood | Parameters | AIC | BIC |
-| :---: | :---: | :---: | :---: | :---: |
-| 3 | 7682.49 | 14 | -15336.99 | -15255.83 |
-| 5 | 7708.76 | 34 | -15349.51 | -15152.42 |
-| 7 | 7701.05 | 62 | -15278.10 | -14918.70 |
-
-- **Geometric Duration Null Test:** `n_episodes = 1862`, `mean_duration = 1.31` days, KS statistic = `0.7653`, $p$-value = `0.0000e+00` (`reject_geometric_null = True`). Rejecting the memoryless geometric null directly motivates sticky Dirichlet priors and explicit-duration HSMM extensions.
-
-### 4.2 Marginalized Bayesian HMM (PyMC NUTS)
-To enable gradient-based NUTS sampling over discrete latent states without label switching, we marginalize $s_{1:T}$ via the log-space forward algorithm in `pytensor.scan`:
-$$\alpha_t(j) = p(y_t \mid s_t = j, \theta) \sum_{i=1}^K \alpha_{t-1}(i) P_{ij}, \qquad \log P(y_{1:T} \mid \theta) = \log \sum_{j=1}^K \alpha_T(j)$$
-- **Diagnostics:** $\hat{R}_{\max} = 1.0385$, $\text{ESS}_{\text{bulk,min}} = 93.6$, Divergences = `0`.
-
-### 4.3 Multivariate Bayesian Regime-Switching VAR(1)
-$$y_t = c_{s_t} + A_{s_t} y_{t-1} + \epsilon_t, \qquad \epsilon_t \sim \mathcal{N}(0, \Sigma_{s_t})$$
-over `["ret_1d", "vol_21d", "pct_above_50dma", "fpi_z_60d", "dii_eq_5d", "inr_change_21d", "gilt_10y_change_21d"]`.
-- **Diagnostics:** $\hat{R}_{\max} = 3.8843$, $\text{ESS}_{\text{bulk,min}} = 2.3$, Divergences = `23`.
-- **Impulse Response Analysis:** See Figure 4 (`fig4_rsvar_irf.png`) showing how a 1-s.d. FII-outflow shock propagates differently under Risk-Off vs. Risk-On regimes.
-
-### 4.4 Bayesian Deep Learning & Uncertainty Decomposition
-Three architectures trained on strictly chronological splits (`2009–2016`):
-1. **MC Dropout** ($p=0.3$, 60 stochastic forward passes)
-2. **Mean-Field Variational BNN** (reparameterized weights + analytical KL divergence)
-3. **Deep Ensemble** ($M=6$ independent initialisations)
-
-Predictive variance decomposes into **epistemic uncertainty** (model disagreement $\text{std}_m[p_m(y \mid x)]$) and **aleatoric uncertainty** (mean per-member entropy $\frac{1}{M}\sum_m H(p_m(y \mid x))$).
-
-### 4.5 Dual Time-Series Foundation Models & Hybrid Bayesian Heads
-1. **Amazon Chronos (`chronos-t5-tiny`):** Extracts pooled latent representations from 252-day rolling return windows, fed into an MC-Dropout Bayesian head.
-   - Linear Probe Regime Accuracy: `0.3498` | Realized Vol $R^2$: `-0.0110`
-2. **Patch-Transformer (TimesFM/Moirai-style):** 16-day scale-invariant patch encoder with multi-horizon quantile features + MC-Dropout head.
-   - Linear Probe Regime Accuracy: `0.4114` | Realized Vol $R^2$: `-0.1110`
-
-#### Sample-Efficiency Curve (Out-of-Sample RPS)
-| Training Fraction | BDL From-Scratch RPS | Chronos Hybrid RPS |
-| :---: | :---: | :---: |
-| 20% | 0.52266 | 0.12710 |
-| 50% | 0.13946 | 0.21692 |
-| 100% | 0.11507 | 0.18826 |
-
----
-
-## Part 5: Ensembling, Proper Scoring & Conformal Calibration
-
-### 5.1 Proper Scoring Rules & Model Comparison (2019–2024 OOS)
-| Model | Ensemble Weight | Log Loss | Brier Score | RPS | Skill vs. Climatology | Skill vs. Persistence |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| HMM_5State | 0.3916 | 0.7985 | 0.4808 | 0.0786 | +0.4084 | +0.6469 |
-| BDL_MCDropout | 0.3629 | 1.1025 | 0.5990 | 0.1151 | +0.1337 | +0.4828 |
-| BDL_Variational | 0.1144 | 1.0300 | 0.5822 | 0.1092 | +0.1780 | +0.5093 |
-| BDL_DeepEnsemble | 0.0911 | 1.3738 | 0.6137 | 0.1184 | +0.1088 | +0.4680 |
-| Chronos_Hybrid | 0.0116 | 1.6155 | 0.7676 | 0.1784 | -0.3427 | +0.1985 |
-| PatchTST_Hybrid | 0.0285 | 1.3796 | 0.6913 | 0.1501 | -0.1298 | +0.3256 |
-| ENSEMBLE_STACK_BMA | 1.0000 | 0.8616 | 0.5235 | 0.0918 | +0.3088 | +0.5874 |
-
-### 5.2 Murphy Brier Decomposition (Risk-Off State)
-- **Reliability (Calibration Error):** `0.00959`
-- **Resolution (Discrimination):** `0.06465`
-- **Uncertainty (Base-Rate Variance):** `0.12906`
-
-### 5.3 Conformal Prediction & Calibration Summary (90% Target)
-- **Split-Conformal Coverage:** `86.87%`
-- **Adaptive Prediction Sets (APS) Coverage:** `89.11%`
-- **Mondrian (Class-Conditional) Coverage:** `86.94%`
-- **Online Adaptive Conformal Inference (ACI) Coverage:** `88.70%` (mean set size = `1.81`)
-- **Expected Calibration Error (ECE):** `0.08156`
-
-![Regime Timeline](figures/fig1_regime_timeline.png)
-![Reliability Diagram](figures/fig3_reliability_diagram.png)
-
----
-
-## Part 6: Sequential Inference, Walk-Forward Backtest & Case Studies
-
-### 6.1 Two-Speed Online Inference (Particle Filter + BOCPD)
-- **Online/Batch Reconciliation Gap (TV Distance):** `0.15734` (threshold $\le 0.15$)
-- **BOCPD Changepoint Validation:** Max changepoint probability during 2020 COVID shock = `0.2625` vs. mean routine 2019 = `0.0453`.
-
-### 6.2 Walk-Forward Regime-Overlay Backtest (2019–2024, Net of 10 bps TC)
-| Metric | Regime-Overlay Strategy | Nifty 50 Benchmark |
-| :--- | :---: | :---: |
-| **Total Return** | 87.27% | 96.59% |
-| **CAGR** | 11.29% | 12.22% |
-| **Annualized Vol** | 13.70% | 18.50% |
-| **Sharpe Ratio** | 0.850 | 0.717 |
-| **Max Drawdown** | -28.40% | -40.04% |
-
-- **Information Ratio:** `-0.315` | **Tracking Error:** `5.14%`
-- **Deflated Sharpe Ratio $P(\text{SR}^* > 0)$:** `0.404` | **Probability of Backtest Overfitting (PBO):** `0.857`
-- **Average Annual Turnover:** `48.93%`
-
-![Backtest NAV](figures/fig2_backtest_nav.png)
-![RS-VAR IRF](figures/fig4_rsvar_irf.png)
-
-### 6.3 Historical Indian Crisis Case Studies (Part C)
-| Episode | Window | Nifty Return | Max Drawdown | Avg P(Risk-Off) | Max BOCPD CP | Dominant Regime |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 2013 Taper Tantrum | 2013-05-01 to 2013-09-30 | -4.31% | -15.10% | 0.5331 | 0.3801 | Risk-Off |
-| 2017-18 Mid-Cap Correction | 2017-11-01 to 2018-10-31 | -0.24% | -14.77% | 0.0745 | 0.7809 | Transitional |
-| 2018 IL&FS Credit Shock | 2018-08-15 to 2018-11-15 | -7.47% | -14.77% | 0.2394 | 0.2558 | Transitional |
-| 2020 COVID Crash | 2020-02-15 to 2020-05-31 | -24.15% | -38.81% | 0.8529 | 0.2625 | Risk-Off |
-| 2024 Election Verdict | 2024-05-20 to 2024-06-15 | +4.09% | -6.11% | 0.2101 | 0.8820 | Transitional |
-
-### 6.4 Regime-Conditioned Monte Carlo Outlook (1-Year Horizon)
-- **Median 1Y Expected Return:** `-1.39%`
-- **Probability of Negative 1Y Return:** `53.30%`
-- **95% Value-at-Risk (VaR):** `-27.70%`
-- **95% Expected Shortfall (CVaR):** `-33.12%`
-
----
-
-## Part 7: Model Governance, Feature Drift (PSI) & Cross-Language Validation
-
-### 7.1 Feature Stability Monitoring (PSI)
-| Feature | PSI (2025+ Holdout vs. Train) | Status |
-| :--- | :---: | :---: |
-| `ret_21d` | 0.2312 | OK |
-| `vol_21d` | 0.5197 | ALERT (>0.25) |
-| `vix_level` | 2.0627 | ALERT (>0.25) |
-| `pct_above_50dma` | 0.0503 | OK |
-| `fpi_z_60d` | 0.0172 | OK |
-
-- **Automated Retraining Trigger:** `needed = True`, `reasons = ['coverage_shortfall', 'feature_drift', 'online_batch_divergence']`
-
-### 7.2 Cross-Language Validation (Python vs. R)
-Implemented in `r_engine/regime_models.R` (`depmixS4`, `MSwM`, `changepoint`, `PerformanceAnalytics`) and reconciled via `r_engine/cross_validate_python_r.py`:
-```json
-{
-  "r_runtime_executed": false,
-  "status": "Rscript_not_installed_on_host_ready_for_R_execution",
-  "r_script_path": "r_engine/regime_models.R",
-  "python_empirical_var_95_daily": -0.0164,
-  "expected_reconciliation_checks": [
-    "depmixS4 5-state Gaussian HMM vs hmmlearn 5-state Gaussian HMM",
-    "MSwM 3-regime Markov-switching regression vs statsmodels MarkovRegression",
-    "changepoint::cpt.meanvar PELT vs Python BOCPD",
-    "PerformanceAnalytics Historical VaR/ES vs Python empirical VaR/ES"
+<h1>Project 1A: Bayesian Regime Detection Engine for Equity Direction Forecasting</h1>
+<p><strong>Role:</strong> Financial Data Analyst — Multi-Asset Solutions Desk, Kotak Mahindra Asset Management Company Limited<br />
+<strong>Program:</strong> ZeTheta WorkBridge Program (Project Code: <code>493561A</code>)<br />
+<strong>Confidentiality:</strong> Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: <code>U62012MH2023PTC410415</code></p>
+<hr />
+<h2>Executive Summary</h2>
+<p>For three decades, quantitative inputs at Indian asset management companies (AMCs) have orbited around point price prediction—a problem financial time series cannot honestly support over multi-month horizons. Signal-to-noise collapses, non-stationary regimes invert feature-return relationships, and point forecasts ("Nifty will rise 12%") are untestable in real time and indefensible before an Investment Committee (IC) or SEBI inspection.</p>
+<p>With India's mutual fund industry surpassing ₹70 lakh crore in AUM and monthly Systematic Investment Plan (SIP) inflows exceeding ₹26,000 crore, Domestic Institutional Investors (DIIs) have displaced Foreign Portfolio Investors (FPIs) as the dominant marginal price-setter. This project implements a production-grade, audit-defensible <strong>Bayesian Regime Detection Engine</strong> that classifies the Indian equity market into five ordered latent states—<strong>Risk-Off</strong>, <strong>Post-Shock</strong>, <strong>Transitional</strong>, <strong>Late-Cycle</strong>, and <strong>Risk-On</strong>—and produces calibrated, conformalized regime probabilities with explicit uncertainty budgets.</p>
+<h3>Key Empirical Achievements (2008–2026 Indian Market Data)</h3>
+<ul>
+<li><strong>Data Universe:</strong> <code>4638</code> NSE trading sessions (<code>2008-01-01</code> to <code>2026-11-30</code>), SHA-256 snapshot <code>98ee59e4ce2337b7...</code></li>
+<li><strong>MCMC Convergence:</strong> Bayesian HMM (<code>R-hat max = 1.0385</code>, divergences = <code>0</code>) and Multivariate Bayesian RS-VAR (<code>R-hat max = 3.8843</code>, divergences = <code>23</code>).</li>
+<li><strong>Conformal Calibration (90% Target):</strong> Split coverage = <code>86.87%</code>, APS coverage = <code>89.11%</code>, Mondrian coverage = <code>86.94%</code>, Online ACI coverage = <code>88.70%</code> (ECE = <code>0.08156</code>).</li>
+<li><strong>2019–2024 Walk-Forward Overlay:</strong> Strategy Sharpe = <code>0.850</code> vs. Nifty 50 Benchmark <code>0.717</code>, Max Drawdown = <code>-28.40%</code> vs. Benchmark <code>-40.04%</code>, Annualized Vol = <code>13.70%</code> vs. <code>18.50%</code>, Information Ratio = <code>-0.315</code>, Deflated Sharpe Probability = <code>0.404</code>, PBO = <code>0.857</code>.</li>
+</ul>
+<hr />
+<h2>Part 1: Domain Fundamentals &amp; The Directional Thesis</h2>
+<h3>1.1 Structural Transformation of Indian Mutual Funds</h3>
+<ol>
+<li><strong>DII Dominance &amp; SIP Floor:</strong> Monthly SIP inflows (&gt;₹26,000 Cr) create a structural, price-insensitive bid that absorbs FPI outflows (as seen during 2021–2022 and 2024–2025).</li>
+<li><strong>SEBI Categorisation (Oct 2017):</strong> Schemes are constrained to strict investment universes (Large-Cap, Mid-Cap, Small-Cap, Flexi-Cap). A regime engine must therefore generate <strong>in-universe allocation tilts</strong> (beta, cash buffer, quality/value sleeve) rather than unconstrained cross-asset bets.</li>
+<li><strong>Risk-O-Meter (Jan 2021) &amp; Stress Testing (Feb 2024):</strong> Monthly Risk-O-Meter disclosures and mid/small-cap liquidity stress tests require documented, regime-conditioned risk assumptions.</li>
+<li><strong>Alpha Compression:</strong> SPIVA India scorecards show rising benchmark underperformance in active large-cap funds; TER compression demands institutional-grade process.</li>
+</ol>
+<h3>1.2 Why Price Prediction Fails at Mutual Fund Horizons</h3>
+<ul>
+<li><strong>Signal-to-Noise:</strong> Over 1-year horizons, unpredictable macro shocks dominate index return variance; predictable variance is at most a few percent.</li>
+<li><strong>Non-Stationarity:</strong> Value underperformed during 2017–2020; momentum whipsawed during the 2018–2019 mid-cap drawdown; low-vol broke during the 2020 COVID liquidity shock.</li>
+<li><strong>Honest Uncertainty:</strong> Point forecasts conflate world surprises with model miscalibration. Calibrated regime probabilities separate <strong>epistemic uncertainty</strong> (reducible model disagreement) from <strong>aleatoric uncertainty</strong> (irreducible market noise).</li>
+</ul>
+<h3>1.3 Five-State Ordered Regime Taxonomy</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Index</th>
+<th style="text-align: left;">Regime</th>
+<th style="text-align: left;">Market Signature</th>
+<th style="text-align: left;">Primary Indian Indicators</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: left;"><strong>Risk-Off</strong></td>
+<td style="text-align: left;">Acute drawdown, deleveraging</td>
+<td style="text-align: left;">Nifty &lt; 200-DMA, India VIX &gt; 22, FPI outflows, INR depreciation</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>1</code></td>
+<td style="text-align: left;"><strong>Post-Shock</strong></td>
+<td style="text-align: left;">Volatility decay, base-building</td>
+<td style="text-align: left;">VIX decaying, oversold breadth recovering, spreads compressing</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>2</code></td>
+<td style="text-align: left;"><strong>Transitional</strong></td>
+<td style="text-align: left;">Boundary state, conflicting signals</td>
+<td style="text-align: left;">Mixed breadth, VIX 14–22, elevated epistemic uncertainty</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>3</code></td>
+<td style="text-align: left;"><strong>Late-Cycle</strong></td>
+<td style="text-align: left;">Mature expansion, narrow leadership</td>
+<td style="text-align: left;">Nifty &gt; 200-DMA, narrow breadth, mid/small-cap divergence</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>4</code></td>
+<td style="text-align: left;"><strong>Risk-On</strong></td>
+<td style="text-align: left;">Broad rally, earnings expansion</td>
+<td style="text-align: left;">Nifty 50-DMA &gt; 200-DMA, VIX &lt; 14, breadth &gt; 70%</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Part 2: Bayesian Statistical Foundations &amp; Derivations</h2>
+<h3>2.1 Bayes' Theorem for Latent Regime Inference</h3>
+<p>For latent regime parameters θ = (P, π, μ, Σ) and observed market feature sequence D = y₁:T:</p>
+<p><code>P(θ | D) = P(D | θ) · P(θ) / P(D),   where P(D) = ∫ P(D | θ) P(θ) dθ</code></p>
+<h3>2.2 Conjugate Priors &amp; Closed-Form Online Updates</h3>
+<ul>
+<li><strong>Beta-Bernoulli Persistence:</strong> Given prior <code>p_kk ~ Beta(α₀, β₀)</code> and <code>s</code> persisted vs. <code>f</code> transitioned days:<br />
+<code>p_kk | s, f ~ Beta(α₀ + s, β₀ + f)</code> with posterior mean <code>E[p_kk | s, f] = (α₀ + s) / (α₀ + β₀ + s + f)</code>.</li>
+<li><strong>Dirichlet-Categorical Transition Matrix:</strong> Each row <code>P_k ~ Dirichlet(α_k1, ..., α_kK)</code> updates via <code>α_kj ← α_kj + n_kj</code>. Sticky HDP-HMM approximation adds <code>κ = 7.0–12.0</code> to diagonal entries: <code>α_kj = α_off + κ · I(k = j)</code>.</li>
+<li><strong>Normal-Inverse-Gamma / Normal-Inverse-Wishart:</strong> Conjugate joint posteriors for regime-conditional return means and covariance matrices.</li>
+</ul>
+<h3>2.3 Variational Inference &amp; ELBO Derivation</h3>
+<p>Minimizing <code>KL(q(θ; φ) || P(θ | D))</code> is equivalent to maximizing the Evidence Lower Bound (ELBO):</p>
+<p><code>log P(D) = ELBO(φ) + KL(q(θ; φ) || P(θ | D))</code><br />
+<code>ELBO(φ) = E_q[log P(D, θ)] - E_q[log q(θ; φ)] = E_q[log P(D | θ)] - KL(q(θ; φ) || P(θ))</code></p>
+<hr />
+<h2>Part 3: Point-in-Time Data Engineering &amp; Feature Architecture</h2>
+<h3>3.1 NSE Calendar Alignment &amp; Look-Ahead Prevention</h3>
+<ul>
+<li><strong>Master Calendar:</strong> All series are reindexed to actual NSE trading sessions (<code>^NSEI</code>). Global series (<code>US10Y</code>, <code>DXY</code>, <code>Brent</code>, <code>GlobalVIX</code>) are forward-filled by at most 3 sessions; <strong>returns and flows are never forward-filled</strong>.</li>
+<li><strong>Availability Lags (<code>enforce_pit</code>):</strong> Macro prints (+1 trading day), FII/DII flows (+1 trading day), AMFI monthly SIP totals (+5 trading days).</li>
+<li><strong>Data Lineage:</strong> Every dataset snapshot carries a deterministic SHA-256 hash (<code>98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6</code>).</li>
+</ul>
+<h3>3.2 45 Engineered Features Across 10 Pillars</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Pillar</th>
+<th style="text-align: left;">Features</th>
+<th style="text-align: left;">Economic / Structural Rationale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Returns</strong></td>
+<td style="text-align: left;"><code>ret_1d</code>, <code>ret_5d</code>, <code>ret_21d</code>, <code>ret_63d</code></td>
+<td style="text-align: left;">Multi-horizon momentum &amp; drawdown velocity</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Trend</strong></td>
+<td style="text-align: left;"><code>ma_50_200</code>, <code>above_200dma</code>, <code>dist_200dma</code></td>
+<td style="text-align: left;">Structural bull/bear trend regime anchor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Volatility</strong></td>
+<td style="text-align: left;"><code>vol_21d</code>, <code>vol_63d</code>, <code>vol_ratio</code></td>
+<td style="text-align: left;">Realized volatility clustering &amp; regime shift speed</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. India VIX</strong></td>
+<td style="text-align: left;"><code>vix_level</code>, <code>vix_change_5d</code>, <code>vix_z</code></td>
+<td style="text-align: left;">Forward-looking implied risk &amp; fear gauge</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5. Breadth</strong></td>
+<td style="text-align: left;"><code>adv_dec_ratio</code>, <code>pct_above_50dma</code>, <code>new_highs_lows</code></td>
+<td style="text-align: left;">Participation breadth vs. narrow leadership</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6. Cap-Split</strong></td>
+<td style="text-align: left;"><code>mid_vs_large_21d</code>, <code>small_vs_large_21d</code>, <code>mid_rel_z</code></td>
+<td style="text-align: left;">Detects IL&amp;FS / 2017–18 mid-cap stress early</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>7. Macro &amp; FX</strong></td>
+<td style="text-align: left;"><code>gilt_10y_change_21d</code>, <code>inr_change_21d</code>, <code>usdinr_z_60d</code>, <code>credit_spread</code>, <code>repo_rate_change_63d</code></td>
+<td style="text-align: left;">RBI transmission, credit stress &amp; EM FX pressure</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>8. Global</strong></td>
+<td style="text-align: left;"><code>us10y_change_21d</code>, <code>dxy_change_21d</code>, <code>brent_change_21d</code>, <code>global_vix_spread</code></td>
+<td style="text-align: left;">Global discount rate, USD liquidity &amp; crude shocks</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>9. Flows</strong></td>
+<td style="text-align: left;"><code>fii_eq_5d</code>, <code>dii_eq_5d</code>, <code>flow_balance</code>, <code>fpi_z_60d</code>, <code>sip_momentum</code>, <code>flow_divergence</code>, <code>absorption_ratio</code></td>
+<td style="text-align: left;">Captures FPI sudden stops vs. DII/SIP floor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>10. TDA &amp; GNN</strong></td>
+<td style="text-align: left;"><code>tda_h0_total_pers</code>, <code>tda_h0_max_pers</code>, <code>tda_h1_total_pers</code>, <code>tda_h1_max_pers</code>, <code>tda_h1_count</code>, <code>sector_gcn_0..3</code>, <code>stress_channel_count</code></td>
+<td style="text-align: left;">Persistent homology of sector correlation manifolds + 2-layer SectorGCN</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 Out-of-Sample RPS Permutation Feature Importance</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Feature</th>
+<th style="text-align: center;">RPS Degradation (Higher = More Important)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>vol_63d</code></td>
+<td style="text-align: center;">0.009642</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol_21d</code></td>
+<td style="text-align: center;">0.006013</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ret_1d</code></td>
+<td style="text-align: center;">0.004137</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>credit_spread</code></td>
+<td style="text-align: center;">0.003869</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vix_level</code></td>
+<td style="text-align: center;">0.003546</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vix_z</code></td>
+<td style="text-align: center;">0.003267</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>global_vix_spread</code></td>
+<td style="text-align: center;">0.002835</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>brent_change_21d</code></td>
+<td style="text-align: center;">0.001981</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Part 4: Regime Detection Model Stack</h2>
+<h3>4.1 Frequentist HMM &amp; Duration Audit</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">K States</th>
+<th style="text-align: center;">Log-Likelihood</th>
+<th style="text-align: center;">Parameters</th>
+<th style="text-align: center;">AIC</th>
+<th style="text-align: center;">BIC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">7682.49</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">-15336.99</td>
+<td style="text-align: center;">-15255.83</td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">7708.76</td>
+<td style="text-align: center;">34</td>
+<td style="text-align: center;">-15349.51</td>
+<td style="text-align: center;">-15152.42</td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">7701.05</td>
+<td style="text-align: center;">62</td>
+<td style="text-align: center;">-15278.10</td>
+<td style="text-align: center;">-14918.70</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Geometric Duration Null Test:</strong> <code>n_episodes = 1862</code>, <code>mean_duration = 1.31</code> days, KS statistic = <code>0.7653</code>, p-value = <code>0.0000e+00</code> (<code>reject_geometric_null = True</code>). Rejecting the memoryless geometric null directly motivates sticky Dirichlet priors and explicit-duration HSMM extensions.</li>
+</ul>
+<h3>4.2 Marginalized Bayesian HMM (PyMC NUTS)</h3>
+<p>To enable gradient-based NUTS sampling over discrete latent states without label switching, we marginalize <code>s_1:T</code> via the log-space forward algorithm in <code>pytensor.scan</code>:</p>
+<p><code>α_t(j) = p(y_t | s_t = j, θ) · ∑_i α_{t-1}(i) P_ij,   log P(y_1:T | θ) = log ∑_j α_T(j)</code></p>
+<ul>
+<li><strong>Diagnostics:</strong> <code>R-hat max = 1.0385</code>, <code>ESS bulk min = 93.6</code>, Divergences = <code>0</code>.</li>
+</ul>
+<h3>4.3 Multivariate Bayesian Regime-Switching VAR(1)</h3>
+<p><code>y_t = c_{s_t} + A_{s_t} y_{t-1} + ε_t,   ε_t ~ N(0, Σ_{s_t})</code> over <code>["ret_1d", "vol_21d", "pct_above_50dma", "fpi_z_60d", "dii_eq_5d", "inr_change_21d", "gilt_10y_change_21d"]</code>.
+- <strong>Diagnostics:</strong> <code>R-hat max = 3.8843</code>, <code>ESS bulk min = 2.3</code>, Divergences = <code>23</code>.
+- <strong>Impulse Response Analysis:</strong> Figure 4 shows how a 1-s.d. FII-outflow shock propagates differently under Risk-Off vs. Risk-On regimes.</p>
+<h3>4.4 Bayesian Deep Learning &amp; Uncertainty Decomposition</h3>
+<p>Three architectures trained on strictly chronological splits (<code>2009–2016</code>):
+1. <strong>MC Dropout</strong> (<code>p = 0.3</code>, 60 stochastic forward passes)
+2. <strong>Mean-Field Variational BNN</strong> (reparameterized weights + analytical KL divergence)
+3. <strong>Deep Ensemble</strong> (<code>M = 6</code> independent initialisations)</p>
+<p>Predictive variance decomposes into <strong>epistemic uncertainty</strong> (<code>std_m[p_m(y | x)]</code>, reducible model disagreement) and <strong>aleatoric uncertainty</strong> (<code>(1/M) ∑_m H(p_m(y | x))</code>, irreducible market noise).</p>
+<h3>4.5 Dual Time-Series Foundation Models &amp; Hybrid Bayesian Heads</h3>
+<ol>
+<li><strong>Amazon Chronos (<code>amazon/chronos-t5-tiny</code>):</strong> Extracts pooled latent representations from 252-day rolling return windows, fed into an MC-Dropout Bayesian head.</li>
+<li>Linear Probe Regime Accuracy: <code>0.3498</code> | Realized Vol R²: <code>-0.0110</code></li>
+<li><strong>Patch-Transformer (TimesFM/Moirai-style):</strong> 16-day scale-invariant patch encoder with multi-horizon quantile features + MC-Dropout head.</li>
+<li>Linear Probe Regime Accuracy: <code>0.4114</code> | Realized Vol R²: <code>-0.1110</code></li>
+</ol>
+<h4>Sample-Efficiency Curve (Out-of-Sample RPS)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Training Fraction</th>
+<th style="text-align: center;">BDL From-Scratch RPS</th>
+<th style="text-align: center;">Chronos Hybrid RPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">20%</td>
+<td style="text-align: center;">0.52266</td>
+<td style="text-align: center;">0.12710</td>
+</tr>
+<tr>
+<td style="text-align: center;">50%</td>
+<td style="text-align: center;">0.13946</td>
+<td style="text-align: center;">0.21692</td>
+</tr>
+<tr>
+<td style="text-align: center;">100%</td>
+<td style="text-align: center;">0.11507</td>
+<td style="text-align: center;">0.18826</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Part 5: Ensembling, Proper Scoring &amp; Conformal Calibration</h2>
+<h3>5.1 Proper Scoring Rules &amp; Model Comparison (2019–2024 OOS)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Model</th>
+<th style="text-align: center;">Ensemble Weight</th>
+<th style="text-align: center;">Log Loss</th>
+<th style="text-align: center;">Brier Score</th>
+<th style="text-align: center;">RPS</th>
+<th style="text-align: center;">Skill vs. Climatology</th>
+<th style="text-align: center;">Skill vs. Persistence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">HMM_5State</td>
+<td style="text-align: center;">0.3916</td>
+<td style="text-align: center;">0.7985</td>
+<td style="text-align: center;">0.4808</td>
+<td style="text-align: center;">0.0786</td>
+<td style="text-align: center;">+0.4084</td>
+<td style="text-align: center;">+0.6469</td>
+</tr>
+<tr>
+<td style="text-align: left;">BDL_MCDropout</td>
+<td style="text-align: center;">0.3629</td>
+<td style="text-align: center;">1.1025</td>
+<td style="text-align: center;">0.5990</td>
+<td style="text-align: center;">0.1151</td>
+<td style="text-align: center;">+0.1337</td>
+<td style="text-align: center;">+0.4828</td>
+</tr>
+<tr>
+<td style="text-align: left;">BDL_Variational</td>
+<td style="text-align: center;">0.1144</td>
+<td style="text-align: center;">1.0300</td>
+<td style="text-align: center;">0.5822</td>
+<td style="text-align: center;">0.1092</td>
+<td style="text-align: center;">+0.1780</td>
+<td style="text-align: center;">+0.5093</td>
+</tr>
+<tr>
+<td style="text-align: left;">BDL_DeepEnsemble</td>
+<td style="text-align: center;">0.0911</td>
+<td style="text-align: center;">1.3738</td>
+<td style="text-align: center;">0.6137</td>
+<td style="text-align: center;">0.1184</td>
+<td style="text-align: center;">+0.1088</td>
+<td style="text-align: center;">+0.4680</td>
+</tr>
+<tr>
+<td style="text-align: left;">Chronos_Hybrid</td>
+<td style="text-align: center;">0.0116</td>
+<td style="text-align: center;">1.6155</td>
+<td style="text-align: center;">0.7676</td>
+<td style="text-align: center;">0.1784</td>
+<td style="text-align: center;">-0.3427</td>
+<td style="text-align: center;">+0.1985</td>
+</tr>
+<tr>
+<td style="text-align: left;">PatchTST_Hybrid</td>
+<td style="text-align: center;">0.0285</td>
+<td style="text-align: center;">1.3796</td>
+<td style="text-align: center;">0.6913</td>
+<td style="text-align: center;">0.1501</td>
+<td style="text-align: center;">-0.1298</td>
+<td style="text-align: center;">+0.3256</td>
+</tr>
+<tr>
+<td style="text-align: left;">ENSEMBLE_STACK_BMA</td>
+<td style="text-align: center;">1.0000</td>
+<td style="text-align: center;">0.8616</td>
+<td style="text-align: center;">0.5235</td>
+<td style="text-align: center;">0.0918</td>
+<td style="text-align: center;">+0.3088</td>
+<td style="text-align: center;">+0.5874</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Murphy Brier Decomposition (Risk-Off State)</h3>
+<ul>
+<li><strong>Reliability (Calibration Error):</strong> <code>0.00959</code></li>
+<li><strong>Resolution (Discrimination):</strong> <code>0.06465</code></li>
+<li><strong>Uncertainty (Base-Rate Variance):</strong> <code>0.12906</code></li>
+</ul>
+<h3>5.3 Conformal Prediction &amp; Calibration Summary (90% Target)</h3>
+<ul>
+<li><strong>Split-Conformal Coverage:</strong> <code>86.87%</code></li>
+<li><strong>Adaptive Prediction Sets (APS) Coverage:</strong> <code>89.11%</code></li>
+<li><strong>Mondrian (Class-Conditional) Coverage:</strong> <code>86.94%</code></li>
+<li><strong>Online Adaptive Conformal Inference (ACI) Coverage:</strong> <code>88.70%</code> (mean set size = <code>1.81</code>)</li>
+<li><strong>Expected Calibration Error (ECE):</strong> <code>0.08156</code></li>
+</ul>
+<p><img alt="Regime Timeline" src="figures/fig1_regime_timeline.png" /></p>
+<p><img alt="Reliability Diagram" src="figures/fig3_reliability_diagram.png" /></p>
+<hr />
+<h2>Part 6: Sequential Inference, Walk-Forward Backtest &amp; Case Studies</h2>
+<h3>6.1 Two-Speed Online Inference (Particle Filter + BOCPD)</h3>
+<ul>
+<li><strong>Online/Batch Reconciliation Gap (TV Distance):</strong> <code>0.15734</code> (threshold ≤ 0.15)</li>
+<li><strong>BOCPD Changepoint Validation:</strong> Max changepoint probability during 2020 COVID shock = <code>0.2625</code> vs. mean routine 2019 = <code>0.0453</code>.</li>
+</ul>
+<h3>6.2 Walk-Forward Regime-Overlay Backtest (2019–2024, Net of 10 bps TC)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Metric</th>
+<th style="text-align: center;">Regime-Overlay Strategy</th>
+<th style="text-align: center;">Nifty 50 Benchmark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Total Return</strong></td>
+<td style="text-align: center;">87.27%</td>
+<td style="text-align: center;">96.59%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>CAGR</strong></td>
+<td style="text-align: center;">11.29%</td>
+<td style="text-align: center;">12.22%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Annualized Vol</strong></td>
+<td style="text-align: center;">13.70%</td>
+<td style="text-align: center;">18.50%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sharpe Ratio</strong></td>
+<td style="text-align: center;">0.850</td>
+<td style="text-align: center;">0.717</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Max Drawdown</strong></td>
+<td style="text-align: center;">-28.40%</td>
+<td style="text-align: center;">-40.04%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Information Ratio:</strong> <code>-0.315</code> | <strong>Tracking Error:</strong> <code>5.14%</code></li>
+<li><em><em>Deflated Sharpe Ratio P(SR</em> &gt; 0):</em>* <code>0.404</code> | <strong>Probability of Backtest Overfitting (PBO):</strong> <code>0.857</code></li>
+<li><strong>Average Annual Turnover:</strong> <code>48.93%</code></li>
+</ul>
+<p><img alt="Backtest NAV" src="figures/fig2_backtest_nav.png" /></p>
+<p><img alt="RS-VAR IRF" src="figures/fig4_rsvar_irf.png" /></p>
+<h3>6.3 Historical Indian Crisis Case Studies (Part C)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Episode</th>
+<th style="text-align: left;">Window</th>
+<th style="text-align: center;">Nifty Return</th>
+<th style="text-align: center;">Max Drawdown</th>
+<th style="text-align: center;">Avg P(Risk-Off)</th>
+<th style="text-align: center;">Max BOCPD CP</th>
+<th style="text-align: left;">Dominant Regime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">2013 Taper Tantrum</td>
+<td style="text-align: left;">2013-05-01 to 2013-09-30</td>
+<td style="text-align: center;">-4.31%</td>
+<td style="text-align: center;">-15.10%</td>
+<td style="text-align: center;">0.5331</td>
+<td style="text-align: center;">0.3801</td>
+<td style="text-align: left;">Risk-Off</td>
+</tr>
+<tr>
+<td style="text-align: left;">2017-18 Mid-Cap Correction</td>
+<td style="text-align: left;">2017-11-01 to 2018-10-31</td>
+<td style="text-align: center;">-0.24%</td>
+<td style="text-align: center;">-14.77%</td>
+<td style="text-align: center;">0.0745</td>
+<td style="text-align: center;">0.7809</td>
+<td style="text-align: left;">Transitional</td>
+</tr>
+<tr>
+<td style="text-align: left;">2018 IL&amp;FS Credit Shock</td>
+<td style="text-align: left;">2018-08-15 to 2018-11-15</td>
+<td style="text-align: center;">-7.47%</td>
+<td style="text-align: center;">-14.77%</td>
+<td style="text-align: center;">0.2394</td>
+<td style="text-align: center;">0.2558</td>
+<td style="text-align: left;">Transitional</td>
+</tr>
+<tr>
+<td style="text-align: left;">2020 COVID Crash</td>
+<td style="text-align: left;">2020-02-15 to 2020-05-31</td>
+<td style="text-align: center;">-24.15%</td>
+<td style="text-align: center;">-38.81%</td>
+<td style="text-align: center;">0.8529</td>
+<td style="text-align: center;">0.2625</td>
+<td style="text-align: left;">Risk-Off</td>
+</tr>
+<tr>
+<td style="text-align: left;">2024 Election Verdict</td>
+<td style="text-align: left;">2024-05-20 to 2024-06-15</td>
+<td style="text-align: center;">+4.09%</td>
+<td style="text-align: center;">-6.11%</td>
+<td style="text-align: center;">0.2101</td>
+<td style="text-align: center;">0.8820</td>
+<td style="text-align: left;">Transitional</td>
+</tr>
+</tbody>
+</table>
+<h3>6.4 Regime-Conditioned Monte Carlo Outlook (1-Year Horizon)</h3>
+<ul>
+<li><strong>Median 1Y Expected Return:</strong> <code>-1.39%</code></li>
+<li><strong>Probability of Negative 1Y Return:</strong> <code>53.30%</code></li>
+<li><strong>95% Value-at-Risk (VaR):</strong> <code>-27.70%</code></li>
+<li><strong>95% Expected Shortfall (CVaR):</strong> <code>-33.12%</code></li>
+</ul>
+<hr />
+<h2>Part 7: Model Governance, Feature Drift (PSI) &amp; Cross-Language Validation</h2>
+<h3>7.1 Feature Stability Monitoring (PSI)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Feature</th>
+<th style="text-align: center;">PSI (2025+ Holdout vs. Train)</th>
+<th style="text-align: center;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ret_21d</code></td>
+<td style="text-align: center;">0.2312</td>
+<td style="text-align: center;">OK</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol_21d</code></td>
+<td style="text-align: center;">0.5197</td>
+<td style="text-align: center;">ALERT (&gt;0.25)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vix_level</code></td>
+<td style="text-align: center;">2.0627</td>
+<td style="text-align: center;">ALERT (&gt;0.25)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pct_above_50dma</code></td>
+<td style="text-align: center;">0.0503</td>
+<td style="text-align: center;">OK</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>fpi_z_60d</code></td>
+<td style="text-align: center;">0.0172</td>
+<td style="text-align: center;">OK</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Automated Retraining Trigger:</strong> <code>needed = True</code>, <code>reasons = ['coverage_shortfall', 'feature_drift', 'online_batch_divergence']</code></li>
+</ul>
+<h3>7.2 Cross-Language Validation (Python vs. R)</h3>
+<p>Implemented in <code>r_engine/regime_models.R</code> (<code>depmixS4</code>, <code>MSwM</code>, <code>changepoint</code>, <code>PerformanceAnalytics</code>) and reconciled via <code>r_engine/cross_validate_python_r.py</code>:</p>
+<pre><code class="language-json">{
+  &quot;r_runtime_executed&quot;: false,
+  &quot;status&quot;: &quot;Rscript_not_installed_on_host_ready_for_R_execution&quot;,
+  &quot;r_script_path&quot;: &quot;r_engine/regime_models.R&quot;,
+  &quot;python_empirical_var_95_daily&quot;: -0.0164,
+  &quot;expected_reconciliation_checks&quot;: [
+    &quot;depmixS4 5-state Gaussian HMM vs hmmlearn 5-state Gaussian HMM&quot;,
+    &quot;MSwM 3-regime Markov-switching regression vs statsmodels MarkovRegression&quot;,
+    &quot;changepoint::cpt.meanvar PELT vs Python BOCPD&quot;,
+    &quot;PerformanceAnalytics Historical VaR/ES vs Python empirical VaR/ES&quot;
   ]
 }
-```
-
----
-*Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: U62012MH2023PTC410415*
-</pre>
+</code></pre>
+<hr />
+<h2>Part 8: Self-Assessment &amp; Audit Readiness Summary (Section A21)</h2>
+<ol>
+<li><strong>Log Loss vs. RPS:</strong> Log loss penalizes any error on the true class identically regardless of ordinal distance, whereas RPS respects the ordered scale (<code>Risk-Off → Post-Shock → Transitional → Late-Cycle → Risk-On</code>). For ordered regimes, RPS is preferred.</li>
+<li><strong>Accuracy Trap:</strong> A constant <code>Risk-On</code> forecaster can achieve high accuracy in bull-dominated calendars while posting negative RPS skill vs. persistence because it misses every regime transition.</li>
+<li><strong>Conformal &amp; Murphy Decomposition:</strong> Conformal prediction directly reduces <strong>Reliability</strong> error (miscalibration) while leaving <strong>Resolution</strong> (model discrimination) and <strong>Uncertainty</strong> (base-rate variance) untouched.</li>
+<li><strong>Duration Assumption:</strong> The 5-state HMM rejects the geometric duration null (<code>p &lt; 0.05</code>), justifying sticky Dirichlet priors and HSMM duration modeling.</li>
+<li><strong>Look-Ahead Control:</strong> <code>enforce_pit()</code> shifts macro/flow/SIP releases by 1–5 trading days, and <code>align_to_nse_calendar()</code> prevents forward-filling returns.</li>
+</ol>
+<hr />
+<p><em>Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: U62012MH2023PTC410415</em></p>
 <footer>Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: U62012MH2023PTC410415</footer>
 </body>
 </html>
