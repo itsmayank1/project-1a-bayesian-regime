@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deliverable 5: Model Card & Validation Pack (493561A)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 16mm 22mm 16mm;
+    @bottom-center {
+      content: "Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: U62012MH2023PTC410415";
+      font-size: 8pt;
+      color: #566573;
+    }
+  }
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; max-width: 960px; margin: 28px auto; line-height: 1.62; color: #1b2631; font-size: 10.5pt; }
+  h1 { color: #0b3c5d; border-bottom: 2.5px solid #0b3c5d; padding-bottom: 6px; font-size: 20pt; }
+  h2 { color: #0b3c5d; border-bottom: 1.5px solid #d5dbdb; padding-bottom: 4px; margin-top: 28px; page-break-before: always; page-break-after: avoid; }
+  h3 { color: #1f618d; margin-top: 18px; page-break-after: avoid; }
+  h4 { color: #2874a6; margin-top: 14px; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 9pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #bdc3c7; padding: 6px 8px; text-align: left; }
+  th { background-color: #0b3c5d; color: #ffffff; font-weight: 600; }
+  tr:nth-child(even) td { background-color: #f8f9f9; }
+  img { max-width: 100%; height: auto; margin: 14px 0; border: 1px solid #d5dbdb; border-radius: 4px; page-break-inside: avoid; }
+  code { background: #f2f4f4; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9pt; }
+  pre { background: #f4f6f7; padding: 10px 12px; border-left: 3px solid #0b3c5d; overflow-x: auto; font-size: 8.5pt; page-break-inside: avoid; }
+  blockquote { border-left: 4px solid #e67e22; background: #fef9e7; padding: 10px 14px; margin: 14px 0; font-style: italic; }
+  footer { margin-top: 36px; padding-top: 10px; border-top: 2px solid #0b3c5d; font-size: 8.5pt; color: #566573; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Deliverable 5: Model Card, Calibration &amp; Validation Pack (493561A)</h1>
+<p><strong>Confidentiality:</strong> Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: <code>U62012MH2023PTC410415</code></p>
+<h2>1. Conformal Calibration &amp; Proper Scoring Summary</h2>
+<ul>
+<li><strong>Split-Conformal Coverage:</strong> <code>86.87%</code> | <strong>APS Coverage:</strong> <code>89.11%</code> | <strong>Mondrian Coverage:</strong> <code>86.94%</code> | <strong>Online ACI Coverage:</strong> <code>88.70%</code></li>
+<li><strong>Expected Calibration Error (ECE):</strong> <code>0.08156</code></li>
+<li><strong>Online/Batch Reconciliation Gap:</strong> <code>0.15734</code></li>
+</ul>
+<p><img alt="Reliability Diagram" src="figures/fig3_reliability_diagram.png" /></p>
+<h2>2. Model Cards &amp; Immutable Registry</h2>
+<pre><code class="language-json">{
+  &quot;models&quot;: [
+    {
+      &quot;model_name&quot;: &quot;Bayesian_HMM_NUTS&quot;,
+      &quot;version&quot;: &quot;1.0.0&quot;,
+      &quot;model_family&quot;: &quot;Probabilistic State-Space (PyMC NUTS)&quot;,
+      &quot;inputs&quot;: [
+        &quot;NiftyReturn&quot;
+      ],
+      &quot;priors_and_hyperparameters&quot;: {
+        &quot;alpha_diag&quot;: 8.0,
+        &quot;alpha_off&quot;: 1.0,
+        &quot;draws&quot;: 250
+      },
+      &quot;out_of_sample_proper_scores&quot;: {
+        &quot;RPS_HMM&quot;: 0.0786
+      },
+      &quot;calibration_metrics&quot;: {
+        &quot;ECE_ensemble&quot;: 0.08156
+      },
+      &quot;mcmc_diagnostics&quot;: {
+        &quot;r_hat_max&quot;: 1.038528416616278,
+        &quot;ess_bulk_min&quot;: 93.572998462046,
+        &quot;ess_tail_min&quot;: 81.07918888795527,
+        &quot;divergences&quot;: 0,
+        &quot;converged&quot;: true
+      },
+      &quot;lineage&quot;: {
+        &quot;data_snapshot_sha256&quot;: &quot;98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6&quot;,
+        &quot;code_commit&quot;: &quot;8870965&quot;
+      }
+    },
+    {
+      &quot;model_name&quot;: &quot;Bayesian_RS_VAR&quot;,
+      &quot;version&quot;: &quot;1.0.0&quot;,
+      &quot;model_family&quot;: &quot;Multivariate Regime-Switching VAR(1) (PyMC NUTS)&quot;,
+      &quot;inputs&quot;: [
+        &quot;ret_1d&quot;,
+        &quot;vol_21d&quot;,
+        &quot;pct_above_50dma&quot;,
+        &quot;fpi_z_60d&quot;,
+        &quot;dii_eq_5d&quot;,
+        &quot;inr_change_21d&quot;,
+        &quot;gilt_10y_change_21d&quot;
+      ],
+      &quot;priors_and_hyperparameters&quot;: {
+        &quot;alpha_diag&quot;: 10.0,
+        &quot;K&quot;: 5
+      },
+      &quot;out_of_sample_proper_scores&quot;: {
+        &quot;Ensemble_RPS&quot;: 0.09184
+      },
+      &quot;calibration_metrics&quot;: {
+        &quot;APS_coverage&quot;: 0.8911
+      },
+      &quot;mcmc_diagnostics&quot;: {
+        &quot;r_hat_max&quot;: 3.884314416644319,
+        &quot;ess_bulk_min&quot;: 2.2576716640595595,
+        &quot;ess_tail_min&quot;: 2.0833333333333335,
+        &quot;divergences&quot;: 23,
+        &quot;converged&quot;: false
+      },
+      &quot;lineage&quot;: {
+        &quot;data_snapshot_sha256&quot;: &quot;98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6&quot;,
+        &quot;code_commit&quot;: &quot;8870965&quot;
+      }
+    },
+    {
+      &quot;model_name&quot;: &quot;Ensemble_BMA_Stack&quot;,
+      &quot;version&quot;: &quot;1.0.0&quot;,
+      &quot;model_family&quot;: &quot;BMA + Constrained Simplex Stacking + ACI Conformal&quot;,
+      &quot;inputs&quot;: [
+        &quot;ret_1d&quot;,
+        &quot;ret_5d&quot;,
+        &quot;ret_21d&quot;,
+        &quot;ret_63d&quot;,
+        &quot;ma_50_200&quot;,
+        &quot;above_200dma&quot;,
+        &quot;dist_200dma&quot;,
+        &quot;vol_21d&quot;,
+        &quot;vol_63d&quot;,
+        &quot;vol_ratio&quot;,
+        &quot;vix_level&quot;,
+        &quot;vix_change_5d&quot;,
+        &quot;vix_z&quot;,
+        &quot;adv_dec_ratio&quot;,
+        &quot;pct_above_50dma&quot;,
+        &quot;new_highs_lows&quot;,
+        &quot;mid_vs_large_21d&quot;,
+        &quot;small_vs_large_21d&quot;,
+        &quot;mid_rel_z&quot;,
+        &quot;gilt_10y_change_21d&quot;,
+        &quot;inr_change_21d&quot;,
+        &quot;usdinr_z_60d&quot;,
+        &quot;credit_spread&quot;,
+        &quot;repo_rate_change_63d&quot;,
+        &quot;us10y_change_21d&quot;,
+        &quot;dxy_change_21d&quot;,
+        &quot;brent_change_21d&quot;,
+        &quot;global_vix_spread&quot;,
+        &quot;fii_eq_5d&quot;,
+        &quot;dii_eq_5d&quot;,
+        &quot;flow_balance&quot;,
+        &quot;fpi_z_60d&quot;,
+        &quot;sip_momentum&quot;,
+        &quot;flow_divergence&quot;,
+        &quot;absorption_ratio&quot;,
+        &quot;stress_channel_count&quot;,
+        &quot;tda_h0_total_pers&quot;,
+        &quot;tda_h0_max_pers&quot;,
+        &quot;tda_h1_total_pers&quot;,
+        &quot;tda_h1_max_pers&quot;,
+        &quot;tda_h1_count&quot;,
+        &quot;sector_gcn_0&quot;,
+        &quot;sector_gcn_1&quot;,
+        &quot;sector_gcn_2&quot;,
+        &quot;sector_gcn_3&quot;
+      ],
+      &quot;priors_and_hyperparameters&quot;: {
+        &quot;weights&quot;: {
+          &quot;HMM_5State&quot;: 0.3916,
+          &quot;BDL_MCDropout&quot;: 0.3629,
+          &quot;BDL_Variational&quot;: 0.1144,
+          &quot;BDL_DeepEnsemble&quot;: 0.0911,
+          &quot;Chronos_Hybrid&quot;: 0.0116,
+          &quot;PatchTST_Hybrid&quot;: 0.0285
+        }
+      },
+      &quot;out_of_sample_proper_scores&quot;: {
+        &quot;RPS&quot;: 0.09184,
+        &quot;Skill_vs_Persist&quot;: 0.5874
+      },
+      &quot;calibration_metrics&quot;: {
+        &quot;Split_Cov&quot;: 0.8687,
+        &quot;APS_Cov&quot;: 0.8911,
+        &quot;ACI_Cov&quot;: 0.887,
+        &quot;ECE&quot;: 0.08156
+      },
+      &quot;mcmc_diagnostics&quot;: &quot;N/A (non-MCMC)&quot;,
+      &quot;lineage&quot;: {
+        &quot;data_snapshot_sha256&quot;: &quot;98ee59e4ce2337b79e8783af2ed5a7871339231c1c4ded33eb0304e13afe1ba6&quot;,
+        &quot;code_commit&quot;: &quot;8870965&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<h2>3. Python vs. R Cross-Language Reconciliation</h2>
+<pre><code class="language-json">{
+  &quot;r_runtime_executed&quot;: false,
+  &quot;status&quot;: &quot;Rscript_not_installed_on_host_ready_for_R_execution&quot;,
+  &quot;r_script_path&quot;: &quot;r_engine/regime_models.R&quot;,
+  &quot;python_empirical_var_95_daily&quot;: -0.0164,
+  &quot;expected_reconciliation_checks&quot;: [
+    &quot;depmixS4 5-state Gaussian HMM vs hmmlearn 5-state Gaussian HMM&quot;,
+    &quot;MSwM 3-regime Markov-switching regression vs statsmodels MarkovRegression&quot;,
+    &quot;changepoint::cpt.meanvar PELT vs Python BOCPD&quot;,
+    &quot;PerformanceAnalytics Historical VaR/ES vs Python empirical VaR/ES&quot;
+  ]
+}
+</code></pre>
+<footer>Strictly Private and Confidential · Zetheta Algorithms Private Limited · CIN: U62012MH2023PTC410415</footer>
+</body>
+</html>

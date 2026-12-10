@@ -1,0 +1,14 @@
+Project 1A (493561A): Bayesian Regime Detection Engine for Equity Direction Forecasting
+Candidate: Mayank Upadhayay
+Role: Financial Data Analyst — Kotak Mahindra Asset Management Company Limited (ZeTheta WorkBridge)
+
+GitHub Repository (Private - scheduled for transfer to @ZethetaIntern between Day 15 and Day 30):
+https://github.com/itsmayank1/project-1a-bayesian-regime
+
+Deliverables Index:
+- Deliverable 1 (Main Report): 493561A_Main_Report.pdf + 493561A_Main_Report.docx
+- Deliverable 2 (Python Codebase): src/, configs/, tests/, run_pipeline.py, pyproject.toml (in GitHub repo & Drive)
+- Deliverable 3 (R Codebase): r_engine/regime_models.R, r_engine/cross_validate_python_r.py (in GitHub repo & Drive)
+- Deliverable 4 (Backtesting & Simulation Engine): src/backtest/engine.py + reports/ic_artefacts/ + reports/figures/
+- Deliverable 5 (Model Card, Calibration & Validation Pack): reports/model_cards/model_registry.json + python_r_reconciliation.json
+- Deliverable 6 (Final Presentation & Demo Video): 493561A_Presentation_18_Slides.pptx + .pdf + 493561A_Demo_Video.mp4
